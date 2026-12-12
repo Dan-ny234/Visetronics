@@ -35,12 +35,14 @@ export function Fundamentals() {
   const [vBias, setVBias] = useState(0.62)
   const result = pnJunction(vBias)
   const gradientId = useId().replace(/:/g, '')
-  const depletionPx = 18 + result.depletion * 38
+  const depletionPx = 18 + result.depletion * 30
   const center = 390
   const pRight = center - depletionPx / 2
   const nLeft = center + depletionPx / 2
   const strength = result.conductivity
-  const count = particleCount(Math.abs(result.current), 0.012, 7)
+  const fieldLen = Math.max(10, Math.min(depletionPx - 24, 96))
+  const fieldOpacity = 0.35 + 0.55 * Math.min(result.depletion, 1)
+  const count = particleCount(Math.abs(result.current), 0.002, 7)
   const isForward = vBias > 0.15
   const isReverse = vBias < -0.15
 
@@ -128,20 +130,20 @@ export function Fundamentals() {
 
             {[-1, 0, 1].map((i) => (
               <g key={`charge-${i}`}>
-                <text x={pRight - 9} y={216 + i * 42} className="fixed-charge fixed-charge--neg">−</text>
-                <text x={nLeft + 9} y={216 + i * 42} className="fixed-charge fixed-charge--pos">+</text>
+                <text x={pRight + 2} y={216 + i * 42} className="fixed-charge fixed-charge--neg" textAnchor="start">−</text>
+                <text x={nLeft - 2} y={216 + i * 42} className="fixed-charge fixed-charge--pos" textAnchor="end">+</text>
               </g>
             ))}
 
-            {/* field arrow */}
-            <g opacity={0.8}>
+            {/* built-in field, inside the depletion region, always n → p */}
+            <g opacity={fieldOpacity}>
               <path
-                d={`M ${center + 14} 360 H ${center - 14}`}
+                d={`M ${center + fieldLen / 2} 232 H ${center - fieldLen / 2}`}
                 className="field-arrow"
                 markerEnd="url(#arrowhead-field)"
               />
-              <text x={center} y="380" className="s-caption s-caption--cool" textAnchor="middle">
-                E-field
+              <text x={center} y="221" className="s-caption s-caption--cool" textAnchor="middle">
+                E
               </text>
             </g>
             <defs>
@@ -149,6 +151,9 @@ export function Fundamentals() {
                 <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--cool)" />
               </marker>
             </defs>
+            <text x={center} y="382" className="s-caption s-caption--cool" textAnchor="middle">
+              built-in E-field: n → p
+            </text>
 
             {/* region labels */}
             <text x="244" y="205" className="s-label s-label--hot" textAnchor="middle">
@@ -198,7 +203,7 @@ export function Fundamentals() {
             <FlowDots
               d={loopPath}
               kind="c"
-              count={count + 3}
+              count={count}
               duration={5.6}
               reverse={vBias < 0}
               radius={4.3}
@@ -206,7 +211,7 @@ export function Fundamentals() {
             <FlowDots
               d={loopPath}
               kind="e"
-              count={count + 3}
+              count={count}
               duration={5.6}
               reverse={vBias >= 0}
               radius={3.9}
@@ -228,7 +233,6 @@ export function Fundamentals() {
                   kind="e"
                   count={Math.max(2, Math.round(count * 0.7))}
                   duration={3.4}
-                  reverse
                   radius={3.8}
                   opacity={0.9}
                 />
@@ -259,7 +263,11 @@ export function Fundamentals() {
             <Dot x={390} y={430} />
 
             <text x="390" y="486" className="s-caption" textAnchor="middle">
-              conventional current: p → n inside the diode
+              {result.state === 'forward'
+                ? 'conventional current: p → n inside the diode'
+                : result.state === 'reverse'
+                  ? 'conventional current: n → p inside the diode (drift)'
+                  : 'equilibrium: drift and diffusion cancel'}
             </text>
             <SchematicCaption x={370} y={124} anchor="middle" tone={result.state === 'forward' ? 'hot' : 'cool'}>
               {result.state === 'forward'
@@ -292,7 +300,7 @@ export function Fundamentals() {
             <div className="stat-grid">
               <Stat label="Junction current" value={fmtA(result.current)} tone="hot" />
               <Stat label="Bias voltage" value={fmtV(vBias)} />
-              <Stat label="Barrier" value={fmtV(result.barrier - vBias)} tone="cool" />
+              <Stat label="Remaining barrier" value={fmtV(Math.max(0, result.barrier - vBias))} tone="cool" />
               <Stat
                 label="Depletion width"
                 value={`${result.depletion.toFixed(2)}×`}
@@ -323,9 +331,15 @@ export function Fundamentals() {
             </Formula>
             <p className="analysis-note">
               <span className="inline-key inline-key--hot" /> Conventional current leaves the
-              positive source terminal and flows <strong>p → n</strong> through the junction.
-              <span className="inline-key inline-key--cool" /> Electrons travel the opposite way:
-              <strong> n → p</strong> inside the material.
+              positive source terminal and flows <strong>p → n</strong> through a forward-biased
+              junction. <span className="inline-key inline-key--cool" /> Electrons travel the
+              opposite way: <strong>n → p</strong> inside the material.
+            </p>
+            <p className="analysis-note">
+              The depletion region holds fixed negative acceptor ions on the p-side and positive
+              donor ions on the n-side, so the built-in field <strong>E points n → p</strong>. Its
+              relative strength is shown by the arrow length. Forward bias applies an opposing
+              p → n field and shrinks the net field; reverse bias reinforces the n → p field.
             </p>
             <p className="analysis-note">
               Forward bias: the depletion region narrows, the barrier drops and diffusion current

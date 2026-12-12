@@ -17,8 +17,9 @@ export function pnJunction(vBias: number): PnJunctionResult {
   const exponent = clamp(vBias / (n * VT), -40, 36)
   const current = Is * (Math.exp(exponent) - 1)
   const builtIn = 0.72
-  // Normalised depletion width. Wider in reverse bias, pinched in forward bias.
-  const depletion = clamp(Math.sqrt((builtIn - vBias) / (builtIn + 5)), 0.06, 1) * 1.48
+  // Normalised depletion width, 1.00x at equilibrium. W ∝ sqrt(V_bi − V).
+  // Once forward bias reaches the built-in potential the barrier is gone.
+  const depletion = clamp(Math.sqrt(Math.max(0, builtIn - vBias) / builtIn), 0.08, 3)
   const state = vBias > 0.012 ? 'forward' : vBias < -0.012 ? 'reverse' : 'equilibrium'
   return {
     current,
@@ -58,7 +59,7 @@ export function npnFixedBias(p: {
       iE: 0,
       vbe: Math.min(p.vbb, vbeOn),
       vce: Math.max(0, p.vcc),
-      vbc: Math.max(0, p.vcc) - Math.min(p.vbb, vbeOn),
+      vbc: Math.min(p.vbb, vbeOn) - Math.max(0, p.vcc),
       state: 'cutoff',
       forcedBeta: 0,
     }
@@ -79,7 +80,7 @@ export function npnFixedBias(p: {
     iE,
     vbe: vbeOn,
     vce,
-    vbc: vce - vbeOn,
+    vbc: vbeOn - vce,
     state,
     forcedBeta: iB > 0 ? iC / iB : 0,
   }
@@ -101,7 +102,7 @@ export function pnpFixedBias(p: {
       iE: 0,
       vbe: -Math.min(Math.max(p.vcc - p.vbb, 0), vebOn),
       vce: -Math.max(0, p.vcc),
-      vbc: -Math.max(0, p.vcc) + Math.min(Math.max(p.vcc - p.vbb, 0), vebOn),
+      vbc: -Math.min(Math.max(p.vcc - p.vbb, 0), vebOn) + Math.max(0, p.vcc),
       state: 'cutoff',
       forcedBeta: 0,
     }
@@ -122,7 +123,7 @@ export function pnpFixedBias(p: {
     iE,
     vbe: -vebOn,
     vce: -vec,
-    vbc: -vec + vebOn,
+    vbc: vec - vebOn,
     state,
     forcedBeta: iB > 0 ? iC / iB : 0,
   }
@@ -277,16 +278,18 @@ export function diffPairCalc(p: {
   const ic2 = p.alpha * ie2
   const ib1 = ic1 / p.beta
   const ib2 = ic2 / p.beta
-  const vc1 = p.vcc - ic1 * p.rc
-  const vc2 = p.vcc - ic2 * p.rc
+  // Collectors cannot be driven outside the supply rails. The warning below
+  // still reports when the pair has lost headroom.
+  const vc1 = clamp(p.vcc - ic1 * p.rc, p.vee, p.vcc)
+  const vc2 = clamp(p.vcc - ic2 * p.rc, p.vee, p.vcc)
   const vbe1 = 0.7 + p.vid / 2
   const vbe2 = 0.7 - p.vid / 2
   const ve = p.vcm - 0.7
   const vod = vc1 - vc2
-  const gm = p.itail / (2 * VT)
+  const gm = (p.alpha * p.itail) / (2 * VT)
   const gain = -gm * p.rc
   const tailHeadroom = ve - p.vee
-  const saturated = vc1 < v1 - 0.25 || vc2 < v2 - 0.25 || tailHeadroom < 0.25
+  const saturated = vc1 < v1 - 0.3 || vc2 < v2 - 0.3 || tailHeadroom < 0.3
   return {
     v1,
     v2,

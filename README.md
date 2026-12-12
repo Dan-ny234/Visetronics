@@ -18,7 +18,7 @@ The interface uses the warm "Softly" editorial theme: off-white paper, sage and 
 
 Only one circuit is rendered at a time. The circuit selector, the URL hash (`#junction`, `#bjt`, `#fet`, `#diffamp`, `#concepts`) and browser back/forward stay in sync.
 
-Global controls in the top bar switch between **Both flows / Current / Electrons**, change the animation speed, and pause/resume every SMIL animation. The choice persists across all circuits for the session.
+Global controls in the top bar switch between **Both flows / Current / Electrons**, change the animation speed, and pause/resume every SMIL animation. The page opens in **Current** (conventional current) mode, and the choice persists across all circuits for the session.
 
 ### Colour convention
 
@@ -74,9 +74,11 @@ Run the command from this directory. The CLI reads `vercel.json`, so accepting t
 All devices use idealised textbook models so the diagrams stay readable:
 
 - Thermal voltage `V_T = 25.85 mV` at 300 K.
+- Junction: Shockley diode with `I_S = 1 nA` and ideality factor `n = 1.82`; built-in potential `V_bi = 0.72 V`, and depletion width scaling as `W ∝ √(V_bi − V_BIAS)` normalised to `1.00×` at equilibrium.
+- The built-in junction field always points **n → p** (positive donor ions on the n-side to negative acceptor ions on the p-side). Forward bias opposes it and narrows the depletion region; reverse bias reinforces it.
 - BJT: `V_BE = 0.70 V`, `V_CE(sat) = 0.20 V`, `I_C = β I_B`.
 - MOSFET: square-law `I_D = ½ k (V_GS − V_t)²` in saturation, with a simple triode model below `V_OV`.
-- Differential pair: ideal tail current source (infinite output resistance), exponential steering `I_C1 = I_TAIL / (1 + e^(−V_ID/V_T))`, base currents neglected in the animation but reported in the analysis.
+- Differential pair: ideal tail current source (infinite output resistance), exponential steering `I_E1 = I_TAIL / (1 + e^(−V_ID/V_T))` with `I_C = α I_E` (α = 0.99), base currents neglected in the animation but reported in the analysis. Collector voltages are clamped to the supply rails when the pair runs out of headroom.
 
 Body effect, channel-length modulation, Early effect and temperature drift are intentionally omitted.
 

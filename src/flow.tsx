@@ -24,7 +24,7 @@ interface FlowContextValue {
 const FlowContext = createContext<FlowContextValue | null>(null)
 
 export function FlowProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<FlowMode>('both')
+  const [mode, setMode] = useState<FlowMode>('conventional')
   const [speed, setSpeed] = useState(1)
   const [paused, setPaused] = useState(false)
 

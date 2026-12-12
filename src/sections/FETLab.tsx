@@ -92,6 +92,8 @@ function NmosLab() {
           <text x="54" y="62" className="s-kicker">NMOS / ENHANCEMENT</text>
 
           <Wire d="M 500 80 H 700" />
+          <Wire d="M 700 80 V 256" />
+          <Wire d="M 700 324 V 500" />
           <Wire d="M 500 80 V 119" />
           <Wire d="M 500 181 V 220" />
           <Wire d="M 500 220 H 460" />
@@ -239,6 +241,8 @@ function PmosLab() {
           <text x="54" y="62" className="s-kicker">PMOS / ENHANCEMENT</text>
 
           <Wire d="M 500 80 H 700" />
+          <Wire d="M 700 80 V 256" />
+          <Wire d="M 700 324 V 500" />
           <Wire d="M 500 80 V 220" />
           <Wire d="M 500 220 H 460" />
           <Wire d="M 460 300 H 500" />

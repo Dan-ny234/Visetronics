@@ -82,7 +82,7 @@ const nomenclature = [
   ['V_EE', 'negative rail of the differential pair'],
   ['I_TAIL', 'ideal current source in the diff pair'],
   ['R_B / R_C / R_D', 'base, collector and drain resistors'],
-  ['V_BE / V_CE', 'terminal voltages measured at the BJT'],
+  ['V_BE / V_CE', 'terminal voltages measured at the BJT (V_EB / V_EC for PNP)'],
   ['V_GS / V_DS', 'terminal voltages measured at the MOSFET'],
 ]
 

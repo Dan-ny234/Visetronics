@@ -51,6 +51,7 @@ export function DiffAmpLab() {
   const count2 = particleCount(result.ic2, itail / 2, 7)
   const dur1 = 5.4 - flowStrength(result.ic1, itail / 2) * 1.8
   const dur2 = 5.4 - flowStrength(result.ic2, itail / 2) * 1.8
+  const totalIc = Math.max(result.ic1 + result.ic2, 1e-12)
 
   const loop1 = 'M 730 70 H 370 V 235 L 330 267 V 293 L 370 325 V 360 H 465 V 550 H 730 V 70'
   const loop2 = 'M 730 70 H 600 V 235 L 560 267 V 293 L 600 325 V 360 H 465 V 550 H 730 V 70'
@@ -98,6 +99,7 @@ export function DiffAmpLab() {
             <Wire d="M 730 460 V 471" />
             <Wire d="M 730 539 V 550" />
             <Wire d="M 465 550 H 730" muted />
+            <Wire d="M 465 539 V 550" />
             <Wire d="M 730 460 H 790" muted />
 
             {/* input and emitter routing */}
@@ -217,20 +219,20 @@ export function DiffAmpLab() {
               <Stat label="V_C1" value={fmtV(result.vc1)} />
               <Stat label="V_C2" value={fmtV(result.vc2)} />
               <Stat label="V_OD" value={fmtV(result.vod)} tone="hot" />
-              <Stat label="g_m" value={`${(result.gm * 1000).toFixed(2)} mS`} hint="I_TAIL / 2V_T" />
+              <Stat label="g_m" value={`${(result.gm * 1000).toFixed(2)} mS`} hint="I_C / V_T per side" />
               <Stat label="A_vd" value={result.gain.toFixed(1)} hint="≈ −g_m R_C" />
             </div>
             <div className="steer-meter" aria-label="Tail current split between Q1 and Q2">
               <div className="steer-side">
                 <span>Q1</span>
-                <strong>{((result.ic1 / Math.max(itail, 1e-12)) * 100).toFixed(0)}%</strong>
+                <strong>{((result.ic1 / totalIc) * 100).toFixed(0)}%</strong>
               </div>
               <div className="steer-track">
-                <div className="steer-fill" style={{ width: `${(result.ic1 / Math.max(itail, 1e-12)) * 100}%` }} />
+                <div className="steer-fill" style={{ width: `${(result.ic1 / totalIc) * 100}%` }} />
               </div>
               <div className="steer-side steer-side--right">
                 <span>Q2</span>
-                <strong>{((result.ic2 / Math.max(itail, 1e-12)) * 100).toFixed(0)}%</strong>
+                <strong>{((result.ic2 / totalIc) * 100).toFixed(0)}%</strong>
               </div>
             </div>
           </PanelBlock>
@@ -239,10 +241,11 @@ export function DiffAmpLab() {
             <summary>Small-signal derivation</summary>
             <Formula>
               <FormulaLine>
-                I_C1 = I_TAIL / (1 + e<sup>−V_ID/V_T</sup>) ≈ {fmtA(result.ic1)}
+                I_E1 = I_TAIL / (1 + e<sup>−V_ID/V_T</sup>) ≈ {fmtA(result.ie1)}
               </FormulaLine>
+              <FormulaLine>I_E2 = I_TAIL − I_E1 ≈ {fmtA(result.ie2)}</FormulaLine>
               <FormulaLine>
-                I_C2 = I_TAIL − I_C1 ≈ {fmtA(result.ic2)}
+                I_C1 = α I_E1 ≈ {fmtA(result.ic1)} · I_C2 = α I_E2 ≈ {fmtA(result.ic2)}
               </FormulaLine>
               <FormulaLine>V_C1 = V_CC − I_C1 R_C = {fmtV(result.vc1)}</FormulaLine>
               <FormulaLine>V_C2 = V_CC − I_C2 R_C = {fmtV(result.vc2)}</FormulaLine>

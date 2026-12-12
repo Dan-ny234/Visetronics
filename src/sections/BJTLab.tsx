@@ -97,11 +97,13 @@ function NpnLab() {
 
           {/* rails and branch wires */}
           <Wire d="M 545 80 H 700" />
+          <Wire d="M 700 80 V 256" />
+          <Wire d="M 700 324 V 500" />
           <Wire d="M 545 80 V 119" />
           <Wire d="M 545 181 V 245" />
           <Wire d="M 545 355 V 500" />
-          <Wire d="M 500 300 H 440" />
-          <Wire d="M 355 300 H 160" />
+          <Wire d="M 500 300 H 355" />
+          <Wire d="M 285 300 H 160" />
           <Wire d="M 160 300 V 366" />
           <Wire d="M 160 434 V 500" />
           <Wire d="M 160 500 H 700" muted />
@@ -267,11 +269,13 @@ function PnpLab() {
           <text x="54" y="62" className="s-kicker">PNP / FIXED BIAS</text>
 
           <Wire d="M 545 80 H 700" />
+          <Wire d="M 700 80 V 256" />
+          <Wire d="M 700 324 V 500" />
           <Wire d="M 545 80 V 245" />
           <Wire d="M 545 355 V 389" />
           <Wire d="M 545 451 V 500" />
-          <Wire d="M 500 300 H 440" />
-          <Wire d="M 355 300 H 160" />
+          <Wire d="M 500 300 H 355" />
+          <Wire d="M 285 300 H 160" />
           <Wire d="M 160 300 V 366" />
           <Wire d="M 160 434 V 500" />
           <Wire d="M 160 500 H 700" muted />
