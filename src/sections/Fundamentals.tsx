@@ -13,13 +13,12 @@ import {
   DiagramCard,
   Formula,
   FormulaLine,
-  LabGrid,
   Panel,
   PanelBlock,
   Range,
-  Section,
   Stat,
   StateBadge,
+  Workspace,
 } from '../components/ui'
 
 const holes: [number, number][] = [
@@ -48,21 +47,16 @@ export function Fundamentals() {
   const loopPath = `M 356 430 H 90 V 105 H 250 V 250 H 530 V 105 H 690 V 430 H 356`
 
   return (
-    <Section
-      id="junction"
-      index="01"
-      kicker="Charge carriers"
-      title="The p-n junction sets the rules"
-      description={
+    <Workspace
+      tag="01 · Charge carriers"
+      title={
         <>
-          Forward bias lowers the barrier and lets majority carriers flood across. Reverse bias
-          widens the depletion region and leaves only a tiny leakage current. Watch the amber
-          conventional current and the cyan electrons take opposite paths through the same loop.
+          The junction that <em>sets the rules</em>
         </>
       }
+      subtitle="Forward bias lowers the barrier and floods carriers across; reverse bias widens the depletion zone and leaves only leakage. Two flows, one loop."
     >
-      <LabGrid>
-        <DiagramCard
+      <DiagramCard
           caption={
             <>
               <strong>Figure 1.</strong> A p-n junction with an external bias source. The depletion
@@ -76,16 +70,16 @@ export function Fundamentals() {
           >
             <defs>
               <linearGradient id={`pfill-${gradientId}`} x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#7c2d12" stopOpacity="0.72" />
-                <stop offset="100%" stopColor="#b45309" stopOpacity="0.5" />
+                <stop offset="0%" stopColor="#F3C6A9" stopOpacity="0.92" />
+                <stop offset="100%" stopColor="#E7A77B" stopOpacity="0.78" />
               </linearGradient>
               <linearGradient id={`nfill-${gradientId}`} x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#075985" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="#0e7490" stopOpacity="0.72" />
+                <stop offset="0%" stopColor="#C3CDF0" stopOpacity="0.7" />
+                <stop offset="100%" stopColor="#A3B2E4" stopOpacity="0.92" />
               </linearGradient>
               <radialGradient id={`junction-glow-${gradientId}`}>
-                <stop offset="0%" stopColor="#fbbf24" stopOpacity={0.5 * strength} />
-                <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
+                <stop offset="0%" stopColor="#E8834A" stopOpacity={0.34 * strength} />
+                <stop offset="100%" stopColor="#E8834A" stopOpacity="0" />
               </radialGradient>
             </defs>
 
@@ -314,7 +308,8 @@ export function Fundamentals() {
             </div>
           </PanelBlock>
 
-          <PanelBlock title="Analysis">
+          <details className="analysis-fold">
+            <summary>Analysis &amp; carrier notes</summary>
             <Formula>
               <FormulaLine>
                 I = I<sub>S</sub> (e<sup>V/(nV<sub>T</sub>)</sup> − 1)
@@ -337,9 +332,8 @@ export function Fundamentals() {
               rises exponentially. Reverse bias: the depletion region widens and only a small drift
               current remains.
             </p>
-          </PanelBlock>
+          </details>
         </Panel>
-      </LabGrid>
-    </Section>
+    </Workspace>
   )
 }

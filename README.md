@@ -1,12 +1,14 @@
 # Carrier Lab — Semiconductor Flow Visualiser
 
-An interactive, single-page teaching instrument that shows **conventional current** and **electron flow** side by side in semiconductor devices. Every supply, resistor and source in the schematics is labelled, and the operating point is calculated live as you move the sliders.
+An interactive, single-screen teaching instrument that shows **conventional current** and **electron flow** side by side in semiconductor devices. Every supply, resistor and source in the schematics is labelled, and the operating point is calculated live as you move the sliders.
 
 Built with **Vite + React 18 + TypeScript** and plain CSS. Ships as a static site, ready for Vercel.
 
+The interface uses the warm "Softly" editorial theme: off-white paper, sage and lavender cards, coral accents, Outfit + JetBrains Mono, and a subtle grain overlay. On desktop the whole workspace locks to one viewport; on mobile the page scrolls normally and schematics can be panned horizontally.
+
 ## What is inside
 
-| Section | Interactive model |
+| View | Interactive model |
 | --- | --- |
 | **01 · p-n junction** | Depletion width vs. bias, diffusion/drift balance, carrier flow |
 | **02 · BJT** | NPN and PNP fixed-bias circuits, forward-active / saturation / cut-off detection |
@@ -14,12 +16,14 @@ Built with **Vite + React 18 + TypeScript** and plain CSS. Ships as a static sit
 | **04 · Differential amplifier** | BJT long-tailed pair with ideal tail current, exponential current steering, differential gain |
 | **05 · Concepts** | Reference cards for conventional current, electron flow, holes and source behaviour |
 
-Global controls in the header switch between **Both flows / Current / Electrons**, change the animation speed, and pause/resume every SMIL animation. The choice persists across all sections for the session.
+Only one circuit is rendered at a time. The circuit selector, the URL hash (`#junction`, `#bjt`, `#fet`, `#diffamp`, `#concepts`) and browser back/forward stay in sync.
+
+Global controls in the top bar switch between **Both flows / Current / Electrons**, change the animation speed, and pause/resume every SMIL animation. The choice persists across all circuits for the session.
 
 ### Colour convention
 
-- **Amber** dots — conventional current (positive charge).
-- **Cyan** dots — electron flow (opposite direction).
+- **Coral / amber** dots — conventional current and holes (positive charge).
+- **Cobalt / indigo** dots — electron flow (opposite direction).
 - Labels such as `I_D`, `I_C`, `I_B` always use the conventional direction.
 
 ## Running locally
@@ -40,15 +44,18 @@ npm run preview    # serve the production build locally
 
 The repository includes `vercel.json` with the Vite preset, SPA rewrites and a `dist` output directory, so deployment needs no extra configuration.
 
+The current production deployment is **https://semiconductor-flow-lab.vercel.app** and the source lives at **https://github.com/Dan-ny234/Visetronics**.
+
 ### Option A — Vercel dashboard (recommended)
 
-1. Push this folder to GitHub/GitLab/Bitbucket.
-2. In Vercel, choose **Add New → Project** and import the repository.
-3. Vercel detects Vite automatically. Confirm:
+1. In Vercel, choose **Add New → Project** and import `Dan-ny234/Visetronics`.
+2. Vercel detects Vite automatically. Confirm:
    - Framework preset: **Vite**
    - Build command: `npm run build`
    - Output directory: `dist`
-4. Click **Deploy**.
+3. Click **Deploy**.
+
+To auto-deploy on every push, open the project → **Settings → Git → Connect Git Repository**. Vercel needs a GitHub login connection on your account first (Settings → Account → Login Connections); if the CLI reports “You need to add a Login Connection”, connect GitHub there and rerun `vercel git connect`.
 
 ### Option B — Vercel CLI
 
@@ -79,18 +86,18 @@ Body effect, channel-length modulation, Early effect and temperature drift are i
 src/
   components/
     schematic.tsx   # SVG primitives: wires, resistors, sources, dots, probes
-    ui.tsx          # sections, panels, sliders, stats, badges, flow controls
+    ui.tsx          # workspace, circuit selector, panels, sliders, stats, toolbar
   lib/
     physics.ts      # junction, BJT, MOSFET and differential-pair models
     format.ts       # voltage / current / resistance formatting
   sections/
-    Hero.tsx
     Fundamentals.tsx
     BJTLab.tsx
     FETLab.tsx
     DiffAmpLab.tsx
+    Concepts.tsx
   flow.tsx          # global flow mode / speed / pause context
-  App.tsx
+  App.tsx           # shell, hash routing, top bar
   main.tsx
   styles.css
 ```

@@ -1,64 +1,62 @@
 import {
+  useEffect,
   useId,
+  useRef,
+  useState,
   type CSSProperties,
   type ReactNode,
 } from 'react'
 import { useFlow, type FlowMode } from '../flow'
 
-export function Section({
-  id,
-  index,
-  kicker,
+/* ------------------------------------------------------------------ layout */
+
+export function Workspace({
+  tag,
   title,
-  description,
+  subtitle,
+  tabs,
+  circuit,
   children,
 }: {
-  id: string
-  index: string
-  kicker: string
+  tag: string
   title: ReactNode
-  description: ReactNode
+  subtitle: ReactNode
+  tabs?: ReactNode
+  circuit?: string
   children: ReactNode
 }) {
   return (
-    <section id={id} className="lab-section">
-      <div className="section-heading">
-        <div className="section-index">{index}</div>
-        <div>
-          <p className="eyebrow">{kicker}</p>
-          <h2>{title}</h2>
-          <p className="section-copy">{description}</p>
+    <div className="module" data-circuit={circuit}>
+      <div className="module-head">
+        <div className="module-heading">
+          <span className="module-tag">{tag}</span>
+          <h1 className="module-title">{title}</h1>
+          <p className="module-sub">{subtitle}</p>
         </div>
+        {tabs ? <div className="module-tabs">{tabs}</div> : null}
       </div>
-      {children}
-    </section>
+      <div className="module-grid">{children}</div>
+    </div>
   )
-}
-
-export function LabGrid({ children }: { children: ReactNode }) {
-  return <div className="lab-grid">{children}</div>
 }
 
 export function DiagramCard({
   children,
-  toolbar,
   caption,
 }: {
   children: ReactNode
-  toolbar?: ReactNode
   caption?: ReactNode
 }) {
   return (
-    <div className="diagram-card">
-      {toolbar ? <div className="diagram-toolbar">{toolbar}</div> : null}
-      <div className="diagram-frame">{children}</div>
-      {caption ? <div className="diagram-caption">{caption}</div> : null}
+    <div className="schematic-card">
+      <div className="schematic-frame">{children}</div>
+      {caption ? <p className="schematic-caption">{caption}</p> : null}
     </div>
   )
 }
 
 export function Panel({ children }: { children: ReactNode }) {
-  return <div className="panel">{children}</div>
+  return <div className="control-column">{children}</div>
 }
 
 export function PanelBlock({
@@ -71,15 +69,17 @@ export function PanelBlock({
   children: ReactNode
 }) {
   return (
-    <div className="panel-block">
+    <section className="panel-block">
       <div className="panel-block-head">
-        <h3>{title}</h3>
+        <h2>{title}</h2>
         {action}
       </div>
       {children}
-    </div>
+    </section>
   )
 }
+
+/* ------------------------------------------------------------------ inputs */
 
 export function Range({
   label,
@@ -161,6 +161,8 @@ export function LogRange({
     </div>
   )
 }
+
+/* ------------------------------------------------------------------ output */
 
 export function Stat({
   label,
@@ -262,16 +264,18 @@ export function FlowKey() {
   )
 }
 
+/* ------------------------------------------------------------- flow toolbar */
+
 const modeOptions: { value: FlowMode; label: string; short: string }[] = [
   { value: 'both', label: 'Both flows', short: 'Both' },
   { value: 'conventional', label: 'Conventional current', short: 'Current' },
   { value: 'electron', label: 'Electron flow', short: 'Electrons' },
 ]
 
-export function FlowControlDeck({ compact = false }: { compact?: boolean }) {
+export function FlowControlDeck() {
   const { mode, setMode, speed, setSpeed, paused, togglePaused } = useFlow()
   return (
-    <div className={`flow-deck ${compact ? 'flow-deck--compact' : ''}`}>
+    <div className="flow-deck">
       <div className="mode-switch" role="group" aria-label="Flow visualization mode">
         {modeOptions.map((option) => (
           <button
@@ -282,7 +286,7 @@ export function FlowControlDeck({ compact = false }: { compact?: boolean }) {
             onClick={() => setMode(option.value)}
             title={option.label}
           >
-            {compact ? option.short : option.label}
+            {option.short}
           </button>
         ))}
       </div>
@@ -300,7 +304,12 @@ export function FlowControlDeck({ compact = false }: { compact?: boolean }) {
         />
         <span className="speed-value">{speed.toFixed(1)}×</span>
       </div>
-      <button type="button" className="pause-btn" onClick={togglePaused} aria-pressed={paused}>
+      <button
+        type="button"
+        className={`pause-btn ${paused ? 'is-paused' : ''}`}
+        onClick={togglePaused}
+        aria-pressed={paused}
+      >
         {paused ? (
           <>
             <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -318,6 +327,92 @@ export function FlowControlDeck({ compact = false }: { compact?: boolean }) {
         )}
       </button>
       <FlowKey />
+    </div>
+  )
+}
+
+/* --------------------------------------------------------- circuit selector */
+
+export interface CircuitOption {
+  value: string
+  label: string
+  index: string
+  hint: string
+}
+
+export function CircuitSelect({
+  options,
+  value,
+  onChange,
+}: {
+  options: CircuitOption[]
+  value: string
+  onChange: (value: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const current = options.find((option) => option.value === value) ?? options[0]
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div className="circuit-select" ref={ref}>
+      <button
+        type="button"
+        className="circuit-select-button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="circuit-select-copy">
+          <span className="circuit-select-eyebrow">Circuit</span>
+          <span className="circuit-select-value">{current.label}</span>
+        </span>
+        <svg viewBox="0 0 16 16" className="circuit-select-chevron" aria-hidden="true">
+          <path d="M4 6.2 8 10l4-3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open ? (
+        <ul className="circuit-select-menu" role="listbox" aria-label="Choose a circuit">
+          {options.map((option) => (
+            <li key={option.value}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={option.value === value}
+                className={option.value === value ? 'is-active' : ''}
+                onClick={() => {
+                  onChange(option.value)
+                  setOpen(false)
+                }}
+              >
+                <span className="circuit-option-index">{option.index}</span>
+                <span className="circuit-option-copy">
+                  <span className="circuit-option-label">{option.label}</span>
+                  <span className="circuit-option-hint">{option.hint}</span>
+                </span>
+                <span className="circuit-option-check" aria-hidden="true">
+                  {option.value === value ? '✓' : ''}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   )
 }

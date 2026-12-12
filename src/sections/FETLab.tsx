@@ -14,15 +14,14 @@ import {
   DiagramCard,
   Formula,
   FormulaLine,
-  LabGrid,
   LogRange,
   Panel,
   PanelBlock,
   Range,
-  Section,
   Stat,
   StateBadge,
   Toggle,
+  Workspace,
 } from '../components/ui'
 
 type FetType = 'nmos' | 'pmos'
@@ -30,24 +29,19 @@ type FetType = 'nmos' | 'pmos'
 export function FETLab() {
   const [type, setType] = useState<FetType>('nmos')
   return (
-    <Section
-      id="fet"
-      index="03"
-      kicker="Field-effect transistor"
+    <Workspace
+      tag="03 · Field-effect transistor"
       title={
         <>
-          MOSFETs: <span className="gradient-text">voltage controls the channel</span>
+          Voltage shapes the <em>channel</em>
         </>
       }
-      description={
-        <>
-          The gate is insulated, so almost no current flows into it. Instead, the gate-to-source
-          voltage shapes the channel between drain and source. Compare the n-channel and p-channel
-          versions and watch how the carriers — not the gate — carry the drain current.
-        </>
+      subtitle={
+        type === 'nmos'
+          ? 'The gate is insulated and draws no DC current; its voltage forms an n-channel that carries the drain current. Electrons run source → drain.'
+          : 'The p-channel version flips every polarity: a gate below V_DD turns the device on, and holes carry the drain current. Electrons run drain → source.'
       }
-    >
-      <div className="lab-toolbar">
+      tabs={
         <Toggle
           options={[
             { value: 'nmos', label: 'NMOS' },
@@ -57,14 +51,10 @@ export function FETLab() {
           onChange={setType}
           ariaLabel="MOSFET type"
         />
-        <span className="toolbar-note">
-          {type === 'nmos'
-            ? 'Enhancement NMOS · source at ground · I_G ≈ 0'
-            : 'Enhancement PMOS · source at V_DD · I_G ≈ 0'}
-        </span>
-      </div>
+      }
+    >
       {type === 'nmos' ? <NmosLab /> : <PmosLab />}
-    </Section>
+    </Workspace>
   )
 }
 
@@ -82,7 +72,7 @@ function NmosLab() {
   const mainLoop = 'M 700 80 H 500 V 220 L 460 220 V 300 L 500 300 V 500 H 700 V 80'
 
   return (
-    <LabGrid>
+    <>
       <DiagramCard
         caption={
           <>
@@ -95,7 +85,7 @@ function NmosLab() {
         <SchematicSVG viewBox="0 0 780 560" label="NMOS transistor circuit with labelled voltage sources, drain current and animated flows">
           <defs>
             <marker id={`fet-arrow-${id}`} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 Z" fill="#9db0c9" />
+              <path d="M0,0 L8,4 L0,8 Z" fill="#1F2421" />
             </marker>
           </defs>
           <rect x="30" y="34" width="720" height="500" rx="18" className="device-well" />
@@ -184,7 +174,8 @@ function NmosLab() {
           </div>
         </PanelBlock>
 
-        <PanelBlock title="Analysis">
+        <details className="analysis-fold">
+          <summary>Analysis &amp; carrier notes</summary>
           <Formula>
             <FormulaLine>V_OV = V_GS − V_t = {fmtV(result.vov)}</FormulaLine>
             <FormulaLine>Saturation: I_D = ½ k_n V_OV²</FormulaLine>
@@ -207,9 +198,9 @@ function NmosLab() {
                 ? 'Triode / ohmic region: V_DS is smaller than V_OV, so the channel is continuous and the device behaves like a voltage-controlled resistor.'
                 : 'Saturation: V_DS exceeds V_OV and the channel is pinched off at the drain. I_D is set mainly by V_GS, not V_DS.'}
           </div>
-        </PanelBlock>
+        </details>
       </Panel>
-    </LabGrid>
+    </>
   )
 }
 
@@ -228,7 +219,7 @@ function PmosLab() {
   const vsd = result.vsd ?? Math.max(0, -result.vds)
 
   return (
-    <LabGrid>
+    <>
       <DiagramCard
         caption={
           <>
@@ -241,7 +232,7 @@ function PmosLab() {
         <SchematicSVG viewBox="0 0 780 560" label="PMOS transistor circuit with labelled voltage sources, drain current and animated flows">
           <defs>
             <marker id={`fet-arrow-${id}`} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 Z" fill="#9db0c9" />
+              <path d="M0,0 L8,4 L0,8 Z" fill="#1F2421" />
             </marker>
           </defs>
           <rect x="30" y="34" width="720" height="500" rx="18" className="device-well" />
@@ -329,7 +320,8 @@ function PmosLab() {
           </div>
         </PanelBlock>
 
-        <PanelBlock title="Analysis">
+        <details className="analysis-fold">
+          <summary>Analysis &amp; carrier notes</summary>
           <Formula>
             <FormulaLine>V_SG = V_DD − V_GG = {fmtV(result.vsg ?? 0)}</FormulaLine>
             <FormulaLine>V_OV = V_SG − |V_tp| = {fmtV(result.vov)}</FormulaLine>
@@ -352,8 +344,8 @@ function PmosLab() {
                 ? 'Triode / ohmic region: V_SD is smaller than V_OV, so the channel is continuous and I_D depends strongly on V_SD.'
                 : 'Saturation: V_SD exceeds V_OV and the channel is pinched off near the drain. I_D is set mainly by V_SG.'}
           </div>
-        </PanelBlock>
+        </details>
       </Panel>
-    </LabGrid>
+    </>
   )
 }

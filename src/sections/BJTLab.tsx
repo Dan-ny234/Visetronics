@@ -14,15 +14,14 @@ import {
   DiagramCard,
   Formula,
   FormulaLine,
-  LabGrid,
   LogRange,
   Panel,
   PanelBlock,
   Range,
-  Section,
   Stat,
   StateBadge,
   Toggle,
+  Workspace,
 } from '../components/ui'
 
 type BjtType = 'npn' | 'pnp'
@@ -30,24 +29,19 @@ type BjtType = 'npn' | 'pnp'
 export function BJTLab() {
   const [type, setType] = useState<BjtType>('npn')
   return (
-    <Section
-      id="bjt"
-      index="02"
-      kicker="Bipolar junction transistor"
+    <Workspace
+      tag="02 · Bipolar junction transistor"
       title={
         <>
-          NPN &amp; PNP: <span className="gradient-text">two polarities, one idea</span>
+          Two polarities, <em>one idea</em>
         </>
       }
-      description={
-        <>
-          A small base current controls a much larger collector current. In an NPN device electrons
-          are emitted from the emitter and collected at the collector; in a PNP device the roles of
-          electrons and holes swap. Switch polarity and follow the carriers through every terminal.
-        </>
+      subtitle={
+        type === 'npn'
+          ? 'A small base current controls a much larger collector current. Electrons leave the emitter and are collected at the collector.'
+          : 'The same idea with every polarity reversed: holes leave the emitter and are collected at the collector, while electrons run the other way.'
       }
-    >
-      <div className="lab-toolbar">
+      tabs={
         <Toggle
           options={[
             { value: 'npn', label: 'NPN' },
@@ -57,14 +51,10 @@ export function BJTLab() {
           onChange={setType}
           ariaLabel="Bipolar transistor type"
         />
-        <span className="toolbar-note">
-          {type === 'npn'
-            ? 'Fixed bias · emitter at ground · current enters collector and base'
-            : 'Fixed bias · emitter at V_CC · current leaves collector and base'}
-        </span>
-      </div>
+      }
+    >
       {type === 'npn' ? <NpnLab /> : <PnpLab />}
-    </Section>
+    </Workspace>
   )
 }
 
@@ -86,7 +76,7 @@ function NpnLab() {
   const baseLoop = 'M 160 300 H 500 L 545 355 V 500 H 160 V 300'
 
   return (
-    <LabGrid>
+    <>
       <DiagramCard
         caption={
           <>
@@ -99,7 +89,7 @@ function NpnLab() {
         <SchematicSVG viewBox="0 0 780 560" label="NPN bipolar transistor circuit with labelled voltage sources, currents and animated flows">
           <defs>
             <marker id={`bjt-arrow-${id}`} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 Z" fill="#9db0c9" />
+              <path d="M0,0 L8,4 L0,8 Z" fill="#1F2421" />
             </marker>
           </defs>
           <rect x="30" y="34" width="720" height="500" rx="18" className="device-well" />
@@ -206,7 +196,8 @@ function NpnLab() {
           </div>
         </PanelBlock>
 
-        <PanelBlock title="Analysis">
+        <details className="analysis-fold">
+          <summary>Analysis &amp; carrier notes</summary>
           <Formula>
             <FormulaLine>I_B = (V_BB − V_BE) / R_B</FormulaLine>
             <FormulaLine>
@@ -232,9 +223,9 @@ function NpnLab() {
                 ? 'Cut-off: V_BE is below 0.7 V, so the base-emitter junction is not conducting and only leakage remains.'
                 : 'Forward active: the base-emitter junction is forward biased and the base-collector junction is reverse biased. I_C is proportional to I_B.'}
           </div>
-        </PanelBlock>
+          </details>
       </Panel>
-    </LabGrid>
+    </>
   )
 }
 
@@ -256,7 +247,7 @@ function PnpLab() {
   const baseLoop = 'M 500 300 H 160 V 500 H 700 V 80 H 545 V 245 L 500 300'
 
   return (
-    <LabGrid>
+    <>
       <DiagramCard
         caption={
           <>
@@ -269,7 +260,7 @@ function PnpLab() {
         <SchematicSVG viewBox="0 0 780 560" label="PNP bipolar transistor circuit with labelled voltage sources, currents and animated flows">
           <defs>
             <marker id={`bjt-arrow-${id}`} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 Z" fill="#9db0c9" />
+              <path d="M0,0 L8,4 L0,8 Z" fill="#1F2421" />
             </marker>
           </defs>
           <rect x="30" y="34" width="720" height="500" rx="18" className="device-well" />
@@ -360,7 +351,8 @@ function PnpLab() {
           </div>
         </PanelBlock>
 
-        <PanelBlock title="Analysis">
+        <details className="analysis-fold">
+          <summary>Analysis &amp; carrier notes</summary>
           <Formula>
             <FormulaLine>V_EB = V_CC − V_BB − I_B R_B ≈ 0.70 V</FormulaLine>
             <FormulaLine>
@@ -386,8 +378,8 @@ function PnpLab() {
                 ? 'Cut-off: V_CC − V_BB is below 0.7 V, so the emitter-base junction cannot inject carriers.'
                 : 'Forward active: the emitter-base junction is forward biased and the base-collector junction is reverse biased.'}
           </div>
-        </PanelBlock>
+          </details>
       </Panel>
-    </LabGrid>
+    </>
   )
 }

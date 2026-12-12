@@ -16,14 +16,13 @@ import {
   DiagramCard,
   Formula,
   FormulaLine,
-  LabGrid,
   LogRange,
   Panel,
   PanelBlock,
   Range,
-  Section,
   Stat,
   StateBadge,
+  Workspace,
 } from '../components/ui'
 
 export function DiffAmpLab() {
@@ -59,26 +58,17 @@ export function DiffAmpLab() {
   const state = result.saturated ? 'warning' : Math.abs(vid) < 0.001 ? 'balanced' : 'steering'
 
   return (
-    <Section
-      id="diffamp"
-      index="04"
-      kicker="Differential amplifier"
+    <Workspace
+      tag="04 · Differential amplifier"
       title={
         <>
-          The long-tailed pair: <span className="gradient-text">steering one current</span>
+          Steering <em>one current</em>
         </>
       }
-      description={
-        <>
-          A differential amplifier compares two inputs by steering a fixed tail current between two
-          matched transistors. The sum stays constant; the difference becomes the output. Every
-          supply, input source and current source is labelled, and the differential gain is
-          calculated live.
-        </>
-      }
+      subtitle="Two matched transistors share a fixed tail current. The difference input decides how it splits; the sum stays constant while the difference becomes the output."
+      circuit="diffamp"
     >
-      <LabGrid>
-        <DiagramCard
+      <DiagramCard
           caption={
             <>
               <strong>Figure 4.</strong> BJT differential pair with an ideal tail current source.{' '}
@@ -91,7 +81,7 @@ export function DiffAmpLab() {
           <SchematicSVG viewBox="0 0 820 600" label="BJT differential amplifier with labelled supplies, input sources, tail current source and animated collector currents">
             <defs>
               <marker id={`diff-arrow-${id}`} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-                <path d="M0,0 L8,4 L0,8 Z" fill="#9db0c9" />
+                <path d="M0,0 L8,4 L0,8 Z" fill="#1F2421" />
               </marker>
             </defs>
             <rect x="24" y="30" width="772" height="540" rx="18" className="device-well" />
@@ -206,12 +196,14 @@ export function DiffAmpLab() {
 
         <Panel>
           <PanelBlock title="Input and supply controls" action={<StateBadge state={state} />}>
-            <Range label="V_CM (common mode)" value={vcm} min={-2} max={2} step={0.05} onChange={setVcm} display={(v) => fmtV(v)} />
-            <Range label="V_ID (differential)" value={vidMv} min={-80} max={80} step={1} onChange={setVidMv} display={(v) => `${v.toFixed(0)} mV`} />
-            <Range label="V_CC" value={vcc} min={5} max={15} step={0.1} onChange={setVcc} display={(v) => fmtV(v, 1)} />
-            <Range label="V_EE" value={vee} min={-15} max={-5} step={0.1} onChange={setVee} display={(v) => fmtV(v, 1)} />
-            <LogRange label="R_C1 = R_C2" value={rc} min={1_000} max={20_000} onChange={setRc} display={fmtR} />
-            <Range label="I_TAIL" value={itailMa} min={0.2} max={4} step={0.05} onChange={setItailMa} display={(v) => `${v.toFixed(2)} mA`} />
+            <div className="range-grid">
+              <Range label="V_CM" value={vcm} min={-2} max={2} step={0.05} onChange={setVcm} display={(v) => fmtV(v)} />
+              <Range label="V_ID" value={vidMv} min={-80} max={80} step={1} onChange={setVidMv} display={(v) => `${v.toFixed(0)} mV`} />
+              <Range label="V_CC" value={vcc} min={5} max={15} step={0.1} onChange={setVcc} display={(v) => fmtV(v, 1)} />
+              <Range label="V_EE" value={vee} min={-15} max={-5} step={0.1} onChange={setVee} display={(v) => fmtV(v, 1)} />
+              <LogRange label="R_C1 = R_C2" value={rc} min={1_000} max={20_000} onChange={setRc} display={fmtR} />
+              <Range label="I_TAIL" value={itailMa} min={0.2} max={4} step={0.05} onChange={setItailMa} display={(v) => `${v.toFixed(2)} mA`} />
+            </div>
           </PanelBlock>
 
           <PanelBlock title="Live operating point">
@@ -225,6 +217,8 @@ export function DiffAmpLab() {
               <Stat label="V_C1" value={fmtV(result.vc1)} />
               <Stat label="V_C2" value={fmtV(result.vc2)} />
               <Stat label="V_OD" value={fmtV(result.vod)} tone="hot" />
+              <Stat label="g_m" value={`${(result.gm * 1000).toFixed(2)} mS`} hint="I_TAIL / 2V_T" />
+              <Stat label="A_vd" value={result.gain.toFixed(1)} hint="≈ −g_m R_C" />
             </div>
             <div className="steer-meter" aria-label="Tail current split between Q1 and Q2">
               <div className="steer-side">
@@ -241,11 +235,8 @@ export function DiffAmpLab() {
             </div>
           </PanelBlock>
 
-          <PanelBlock title="Small-signal analysis">
-            <div className="stat-grid stat-grid--2">
-              <Stat label="g_m" value={`${(result.gm * 1000).toFixed(2)} mS`} hint="I_TAIL / 2V_T" />
-              <Stat label="A_vd" value={result.gain.toFixed(1)} hint="≈ −g_m R_C" />
-            </div>
+          <details className="analysis-fold">
+            <summary>Small-signal derivation</summary>
             <Formula>
               <FormulaLine>
                 I_C1 = I_TAIL / (1 + e<sup>−V_ID/V_T</sup>) ≈ {fmtA(result.ic1)}
@@ -280,9 +271,8 @@ export function DiffAmpLab() {
               nearly zero. The differential pair amplifies only the <em>difference</em> between V1
               and V2.
             </div>
-          </PanelBlock>
+          </details>
         </Panel>
-      </LabGrid>
-    </Section>
+    </Workspace>
   )
 }
