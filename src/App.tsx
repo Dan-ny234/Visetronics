@@ -5,6 +5,8 @@ import { Fundamentals } from './sections/Fundamentals'
 import { BJTLab } from './sections/BJTLab'
 import { FETLab } from './sections/FETLab'
 import { DiffAmpLab } from './sections/DiffAmpLab'
+import { OpAmpLab } from './sections/OpAmpLab'
+import { Pinouts } from './sections/Pinouts'
 import { Concepts } from './sections/Concepts'
 
 const circuits: CircuitOption[] = [
@@ -33,14 +35,20 @@ const circuits: CircuitOption[] = [
     hint: 'The long-tailed pair',
   },
   {
+    value: 'opamp',
+    label: 'Op-amp',
+    index: '05',
+    hint: 'Ideal vs real closed loop',
+  },
+  {
     value: 'concepts',
     label: 'Concepts & legend',
-    index: '05',
+    index: '06',
     hint: 'How to read the two flows',
   },
 ]
 
-const routeIds = new Set(circuits.map((circuit) => circuit.value))
+const routeIds = new Set([...circuits.map((circuit) => circuit.value), 'pinout'])
 
 function readRoute(): string {
   const hash = window.location.hash.replace(/^#\/?/, '')
@@ -75,6 +83,7 @@ const views: Record<string, () => JSX.Element> = {
   bjt: BJTLab,
   fet: FETLab,
   diffamp: DiffAmpLab,
+  opamp: OpAmpLab,
   concepts: Concepts,
 }
 
@@ -88,7 +97,12 @@ export default function App() {
 
 function Shell() {
   const [route, navigate] = useRoute()
+  const [lastCircuit, setLastCircuit] = useState('junction')
   const View = views[route] ?? Fundamentals
+
+  useEffect(() => {
+    if (route !== 'pinout') setLastCircuit(route)
+  }, [route])
 
   return (
     <div className="app-shell">
@@ -119,7 +133,12 @@ function Shell() {
             </span>
           </a>
 
-          <CircuitSelect options={circuits} value={route} onChange={navigate} />
+          <CircuitSelect
+            options={circuits}
+            value={route}
+            onChange={navigate}
+            fallbackLabel="Pinouts & packages"
+          />
 
           <div className="topbar-tools">
             <FlowControlDeck />
@@ -128,7 +147,11 @@ function Shell() {
       </header>
 
       <main className={`workspace ${route === 'concepts' ? 'workspace--concepts' : ''}`}>
-        <View />
+        {route === 'pinout' ? (
+          <Pinouts onBack={() => navigate(lastCircuit)} />
+        ) : (
+          <View />
+        )}
       </main>
     </div>
   )

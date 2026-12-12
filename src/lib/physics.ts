@@ -240,6 +240,8 @@ export function pmosCalc(p: {
 export interface DiffPairResult {
   v1: number
   v2: number
+  vcm: number
+  vid: number
   ie1: number
   ie2: number
   ic1: number
@@ -259,8 +261,8 @@ export interface DiffPairResult {
 }
 
 export function diffPairCalc(p: {
-  vcm: number
-  vid: number
+  v1: number
+  v2: number
   vcc: number
   vee: number
   rc: number
@@ -268,9 +270,13 @@ export function diffPairCalc(p: {
   beta: number
   alpha: number
 }): DiffPairResult {
-  const v1 = p.vcm + p.vid / 2
-  const v2 = p.vcm - p.vid / 2
-  const x = clamp(p.vid / VT, -40, 40)
+  // The two base voltages are the independent input; common mode and
+  // differential mode are only convenient combinations of them.
+  const v1 = p.v1
+  const v2 = p.v2
+  const vcm = (v1 + v2) / 2
+  const vid = v1 - v2
+  const x = clamp(vid / VT, -40, 40)
   const fraction = 1 / (1 + Math.exp(-x))
   const ie1 = p.itail * fraction
   const ie2 = p.itail - ie1
@@ -282,9 +288,9 @@ export function diffPairCalc(p: {
   // still reports when the pair has lost headroom.
   const vc1 = clamp(p.vcc - ic1 * p.rc, p.vee, p.vcc)
   const vc2 = clamp(p.vcc - ic2 * p.rc, p.vee, p.vcc)
-  const vbe1 = 0.7 + p.vid / 2
-  const vbe2 = 0.7 - p.vid / 2
-  const ve = p.vcm - 0.7
+  const vbe1 = 0.7 + vid / 2
+  const vbe2 = 0.7 - vid / 2
+  const ve = vcm - 0.7
   const vod = vc1 - vc2
   const gm = (p.alpha * p.itail) / (2 * VT)
   const gain = -gm * p.rc
@@ -293,6 +299,8 @@ export function diffPairCalc(p: {
   return {
     v1,
     v2,
+    vcm,
+    vid,
     ie1,
     ie2,
     ic1,
@@ -309,6 +317,108 @@ export function diffPairCalc(p: {
     gain,
     tailHeadroom,
     saturated,
+  }
+}
+
+/* --------------------------------------------------------------- op-amp */
+
+export interface OpAmpResult {
+  gainIdeal: number
+  gainActual: number
+  gainAtTest: number
+  openLoopGain: number
+  vOut: number
+  vOutIdeal: number
+  vOutRaw: number
+  vMinus: number
+  vMinusIdeal: number
+  iR1: number
+  bandwidth: number
+  fMaxSlew: number
+  slewLimited: boolean
+  clipped: boolean
+  vSatPos: number
+  vSatNeg: number
+}
+
+/**
+ * Inverting amplifier around a real op-amp.
+ *
+ * The ideal device is the limit A_OL → ∞, GBW → ∞, SR → ∞, V_OS → 0 and zero
+ * output headroom. Everything that separates a real part from that limit is a
+ * parameter, so the same expression covers both cases.
+ */
+export function opAmpInverting(p: {
+  vin: number
+  rin: number
+  rf: number
+  vs: number
+  a0: number
+  gbw: number
+  slew: number
+  vos: number
+  headroom: number
+  fTest: number
+}): OpAmpResult {
+  const gainIdeal = -p.rf / p.rin
+  const noiseGain = 1 + p.rf / p.rin
+  const vSatPos = Math.max(0, p.vs - Math.max(0, p.headroom))
+  const vSatNeg = -vSatPos
+
+  // Single dominant pole: A(f) = A_OL / sqrt(1 + (f / f_p)²) with f_p = GBW / A_OL.
+  const openLoopAt = (f: number): number => {
+    if (!Number.isFinite(p.a0) || p.a0 <= 0) return Infinity
+    if (!Number.isFinite(p.gbw) || p.gbw <= 0 || f <= 0) return p.a0
+    const pole = Math.max(p.gbw / p.a0, 1e-3)
+    return p.a0 / Math.sqrt(1 + (f / pole) ** 2)
+  }
+
+  // Nodal solution of the inverting stage with finite open-loop gain.
+  const closedLoopGain = (a: number): number =>
+    Number.isFinite(a) ? -p.rf / (p.rin + (p.rin + p.rf) / a) : gainIdeal
+
+  const openLoopGain = openLoopAt(0)
+  const gainActual = closedLoopGain(openLoopGain)
+  const gainAtTest = closedLoopGain(openLoopAt(p.fTest))
+
+  // Input offset voltage appears at the output with the noise gain.
+  const vOutRaw = gainActual * p.vin + noiseGain * p.vos
+  const clipped = vOutRaw > vSatPos || vOutRaw < vSatNeg
+  const vOut = clamp(vOutRaw, vSatNeg, vSatPos)
+  const vOutIdeal = clamp(gainIdeal * p.vin, vSatNeg, vSatPos)
+
+  // Virtual ground is only exact when the open-loop gain is infinite.
+  const vMinusIdeal = 0
+  const vMinus = Number.isFinite(openLoopGain) && openLoopGain > 0 ? -vOut / openLoopGain : 0
+  const iR1 = (p.vin - vMinus) / p.rin
+
+  const bandwidth =
+    Number.isFinite(p.gbw) && p.gbw > 0 ? p.gbw / noiseGain : Number.POSITIVE_INFINITY
+
+  const amplitude = Math.abs(vOut)
+  const fMaxSlew =
+    Number.isFinite(p.slew) && p.slew > 0 && amplitude > 1e-9
+      ? p.slew / (2 * Math.PI * amplitude)
+      : Number.POSITIVE_INFINITY
+  const slewLimited = p.fTest > fMaxSlew
+
+  return {
+    gainIdeal,
+    gainActual,
+    gainAtTest,
+    openLoopGain,
+    vOut,
+    vOutIdeal,
+    vOutRaw,
+    vMinus,
+    vMinusIdeal,
+    iR1,
+    bandwidth,
+    fMaxSlew,
+    slewLimited,
+    clipped,
+    vSatPos,
+    vSatNeg,
   }
 }
 

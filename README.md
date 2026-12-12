@@ -13,12 +13,14 @@ The interface uses the warm "Softly" editorial theme: off-white paper, sage and 
 | **01 · p-n junction** | Depletion width vs. bias, diffusion/drift balance, carrier flow |
 | **02 · BJT** | NPN and PNP fixed-bias circuits, forward-active / saturation / cut-off detection |
 | **03 · MOSFET** | Enhancement NMOS and PMOS with `R_D`, cut-off / triode / saturation regions |
-| **04 · Differential amplifier** | BJT long-tailed pair with ideal tail current, exponential current steering, differential gain |
-| **05 · Concepts** | Reference cards for conventional current, electron flow, holes and source behaviour |
+| **04 · Differential amplifier** | BJT long-tailed pair with independent `V1` / `V2` inputs, exponential current steering, differential gain |
+| **05 · Op-amp** | Inverting stage with an Ideal / Real switch: finite `A_OL`, GBW, slew rate, `V_OS`, output headroom |
+| **06 · Concepts** | Reference cards for conventional current, electron flow, holes and source behaviour |
+| **Pinouts** | Package reference page (TO-92, TO-220, SOT-23, DIP-8 single and dual op-amps) |
 
-Only one circuit is rendered at a time. The circuit selector, the URL hash (`#junction`, `#bjt`, `#fet`, `#diffamp`, `#concepts`) and browser back/forward stay in sync.
+Only one circuit is rendered at a time. The circuit selector, the URL hash (`#junction`, `#bjt`, `#fet`, `#diffamp`, `#opamp`, `#concepts`, `#pinout`) and browser back/forward stay in sync. The pinout page is reached from the **Pinouts** button under every schematic.
 
-Global controls in the top bar switch between **Both flows / Current / Electrons**, change the animation speed, and pause/resume every SMIL animation. The page opens in **Current** (conventional current) mode, and the choice persists across all circuits for the session.
+Global controls in the top bar switch between **Both flows / Current / Electrons** and change the animation speed. The lab opens **paused**, so nothing moves until you press **Run simulation** on the schematic itself; that button then becomes **Pause**. The page opens in **Current** (conventional current) mode, and the choice persists across all circuits for the session.
 
 ### Colour convention
 
@@ -75,10 +77,11 @@ All devices use idealised textbook models so the diagrams stay readable:
 
 - Thermal voltage `V_T = 25.85 mV` at 300 K.
 - Junction: Shockley diode with `I_S = 1 nA` and ideality factor `n = 1.82`; built-in potential `V_bi = 0.72 V`, and depletion width scaling as `W ∝ √(V_bi − V_BIAS)` normalised to `1.00×` at equilibrium.
-- The built-in junction field always points **n → p** (positive donor ions on the n-side to negative acceptor ions on the p-side). Forward bias opposes it and narrows the depletion region; reverse bias reinforces it.
+- The built-in junction field always points **n → p** (positive donor ions on the n-side to negative acceptor ions on the p-side). The source applies a second field across the device: **p → n** under forward bias, so the two oppose and the net field shrinks; **n → p** under reverse bias, so they add and the net field grows. The net field never reverses — only its magnitude changes, scaling with `√(V_bi ∓ V_BIAS)`.
 - BJT: `V_BE = 0.70 V`, `V_CE(sat) = 0.20 V`, `I_C = β I_B`.
 - MOSFET: square-law `I_D = ½ k (V_GS − V_t)²` in saturation, with a simple triode model below `V_OV`.
-- Differential pair: ideal tail current source (infinite output resistance), exponential steering `I_E1 = I_TAIL / (1 + e^(−V_ID/V_T))` with `I_C = α I_E` (α = 0.99), base currents neglected in the animation but reported in the analysis. Collector voltages are clamped to the supply rails when the pair runs out of headroom.
+- Differential pair: ideal tail current source (infinite output resistance), independent base voltages `V1` and `V2`, exponential steering `I_E1 = I_TAIL / (1 + e^(−V_ID/V_T))` with `V_ID = V1 − V2` and `I_C = α I_E` (α = 0.99). Base currents are neglected in the animation but reported in the analysis. Collector voltages are clamped to the supply rails when the pair runs out of headroom.
+- Op-amp: inverting stage with `A_v = −R2 / (R1 + (R1 + R2)/A_OL)`. The ideal model takes `A_OL`, GBW and slew rate to infinity with zero offset and zero headroom; the real model adds a single dominant pole at `GBW / A_OL`, input offset amplified by the noise gain `1 + R2/R1`, and symmetric output clipping at `±(V_S − headroom)`.
 
 Body effect, channel-length modulation, Early effect and temperature drift are intentionally omitted.
 
@@ -90,13 +93,15 @@ src/
     schematic.tsx   # SVG primitives: wires, resistors, sources, dots, probes
     ui.tsx          # workspace, circuit selector, panels, sliders, stats, toolbar
   lib/
-    physics.ts      # junction, BJT, MOSFET and differential-pair models
+    physics.ts      # junction, BJT, MOSFET, differential-pair and op-amp models
     format.ts       # voltage / current / resistance formatting
   sections/
     Fundamentals.tsx
     BJTLab.tsx
     FETLab.tsx
     DiffAmpLab.tsx
+    OpAmpLab.tsx
+    Pinouts.tsx
     Concepts.tsx
   flow.tsx          # global flow mode / speed / pause context
   App.tsx           # shell, hash routing, top bar
@@ -107,8 +112,7 @@ src/
 ## Accessibility & motion
 
 - Every schematic has an `aria-label`; controls are real `<input type="range">` and `<button>` elements.
-- `prefers-reduced-motion: reduce` starts the visualiser paused.
-- The pause control stops SMIL animation without losing state, and resumes from the same point.
+- The lab starts paused (and `prefers-reduced-motion: reduce` keeps it paused); the **Run simulation** button sits on the schematic. Pause stops SMIL animation without losing state, and Run resumes from the same point.
 
 ## License
 

@@ -26,19 +26,18 @@ import {
 } from '../components/ui'
 
 export function DiffAmpLab() {
-  const [vcm, setVcm] = useState(0)
-  const [vidMv, setVidMv] = useState(0)
+  const [v1, setV1] = useState(0)
+  const [v2, setV2] = useState(0)
   const [vcc, setVcc] = useState(12)
   const [vee, setVee] = useState(-12)
   const [rc, setRc] = useState(3_300)
   const [itailMa, setItailMa] = useState(2)
   const id = useId().replace(/:/g, '')
 
-  const vid = vidMv / 1000
   const itail = itailMa / 1000
   const result = diffPairCalc({
-    vcm,
-    vid,
+    v1,
+    v2,
     vcc,
     vee,
     rc,
@@ -56,7 +55,7 @@ export function DiffAmpLab() {
   const loop1 = 'M 730 70 H 370 V 235 L 330 267 V 293 L 370 325 V 360 H 465 V 550 H 730 V 70'
   const loop2 = 'M 730 70 H 600 V 235 L 560 267 V 293 L 600 325 V 360 H 465 V 550 H 730 V 70'
 
-  const state = result.saturated ? 'warning' : Math.abs(vid) < 0.001 ? 'balanced' : 'steering'
+  const state = result.saturated ? 'warning' : Math.abs(result.vid) < 0.001 ? 'balanced' : 'steering'
 
   return (
     <Workspace
@@ -74,8 +73,9 @@ export function DiffAmpLab() {
             <>
               <strong>Figure 4.</strong> BJT differential pair with an ideal tail current source.{' '}
               <code>V_CC</code> and <code>V_EE</code> set the headroom; <code>V1</code> and{' '}
-              <code>V2</code> are built from the common-mode and differential inputs. Base currents
-              are neglected in the animation but reported in the analysis.
+              <code>V2</code> are independent inputs. The tail splits according to{' '}
+              <code>V1 − V2</code>, so only their difference is amplified. Base currents are
+              neglected in the animation but reported in the analysis.
             </>
           }
         >
@@ -199,8 +199,8 @@ export function DiffAmpLab() {
         <Panel>
           <PanelBlock title="Input and supply controls" action={<StateBadge state={state} />}>
             <div className="range-grid">
-              <Range label="V_CM" value={vcm} min={-2} max={2} step={0.05} onChange={setVcm} display={(v) => fmtV(v)} />
-              <Range label="V_ID" value={vidMv} min={-80} max={80} step={1} onChange={setVidMv} display={(v) => `${v.toFixed(0)} mV`} />
+              <Range label="V1" value={v1} min={-3} max={3} step={0.01} onChange={setV1} display={(v) => fmtV(v)} />
+              <Range label="V2" value={v2} min={-3} max={3} step={0.01} onChange={setV2} display={(v) => fmtV(v)} />
               <Range label="V_CC" value={vcc} min={5} max={15} step={0.1} onChange={setVcc} display={(v) => fmtV(v, 1)} />
               <Range label="V_EE" value={vee} min={-15} max={-5} step={0.1} onChange={setVee} display={(v) => fmtV(v, 1)} />
               <LogRange label="R_C1 = R_C2" value={rc} min={1_000} max={20_000} onChange={setRc} display={fmtR} />
@@ -210,8 +210,8 @@ export function DiffAmpLab() {
 
           <PanelBlock title="Live operating point">
             <div className="stat-grid stat-grid--3">
-              <Stat label="V1" value={fmtV(result.v1)} />
-              <Stat label="V2" value={fmtV(result.v2)} />
+              <Stat label="V_CM" value={fmtV(result.vcm)} />
+              <Stat label="V_ID" value={fmtV(result.vid)} />
               <Stat label="V_E" value={fmtV(result.ve)} />
               <Stat label="I_C1" value={fmtA(result.ic1)} tone="hot" />
               <Stat label="I_C2" value={fmtA(result.ic2)} tone="hot" />
@@ -241,6 +241,9 @@ export function DiffAmpLab() {
             <summary>Small-signal derivation</summary>
             <Formula>
               <FormulaLine>
+                V_ID = V1 − V2 = {fmtV(result.vid)} · V_CM = (V1 + V2)/2 = {fmtV(result.vcm)}
+              </FormulaLine>
+              <FormulaLine>
                 I_E1 = I_TAIL / (1 + e<sup>−V_ID/V_T</sup>) ≈ {fmtA(result.ie1)}
               </FormulaLine>
               <FormulaLine>I_E2 = I_TAIL − I_E1 ≈ {fmtA(result.ie2)}</FormulaLine>
@@ -265,7 +268,7 @@ export function DiffAmpLab() {
             <div className="analysis-note">
               {result.saturated
                 ? 'Warning: one side is running out of collector voltage headroom or the tail source is out of compliance. Reduce I_TAIL, R_C or the common-mode input.'
-                : Math.abs(vid) < 0.001
+                : Math.abs(result.vid) < 0.001
                   ? 'Balanced: V_ID = 0, the tail current splits equally and V_OD = 0. Common-mode changes shift both outputs together.'
                   : 'Steering: a small differential input strongly changes the split because the BJT exponential is steep. The sum I_C1 + I_C2 stays close to I_TAIL.'}
             </div>

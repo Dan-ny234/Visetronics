@@ -40,8 +40,22 @@ export function Fundamentals() {
   const pRight = center - depletionPx / 2
   const nLeft = center + depletionPx / 2
   const strength = result.conductivity
-  const fieldLen = Math.max(10, Math.min(depletionPx - 24, 96))
+  // The built-in field is set by the ionised dopants. The source adds an
+  // opposing (forward) or reinforcing (reverse) field; the net arrow is what
+  // survives. Both arrows are drawn n → p.
+  const biLen = 54
   const fieldOpacity = 0.35 + 0.55 * Math.min(result.depletion, 1)
+  // Field the source applies across the whole device. It opposes E_bi under
+  // forward bias and reinforces it under reverse bias.
+  const applied = Math.abs(vBias) > 0.02
+  const appliedForward = vBias > 0
+  const appliedLen = Math.min(360, Math.max(46, (320 * Math.abs(vBias)) / 0.72))
+  // E ∝ √(V_bi ∓ V) once the depletion width is accounted for.
+  const netFactor =
+    vBias >= 0
+      ? Math.sqrt(Math.max(0.03, (0.72 - Math.min(vBias, 0.75)) / 0.72))
+      : Math.sqrt((0.72 + Math.min(-vBias, 3)) / 0.72)
+  const netLen = Math.max(8, Math.min(100, biLen * netFactor))
   const count = particleCount(Math.abs(result.current), 0.002, 7)
   const isForward = vBias > 0.15
   const isReverse = vBias < -0.15
@@ -88,6 +102,26 @@ export function Fundamentals() {
             <rect x="34" y="40" width="712" height="420" rx="18" className="device-well" />
             <text x="58" y="70" className="s-kicker">SEMICONDUCTOR BAR</text>
 
+            {/* field applied by the source, across the whole device */}
+            {applied ? (
+              <g className="applied-field">
+                <path
+                  d={
+                    appliedForward
+                      ? `M ${center - appliedLen / 2} 86 H ${center + appliedLen / 2}`
+                      : `M ${center + appliedLen / 2} 86 H ${center - appliedLen / 2}`
+                  }
+                  className="applied-field-arrow"
+                  markerEnd="url(#arrowhead-applied)"
+                />
+                <text x={center} y="72" className="s-caption s-caption--hot" textAnchor="middle">
+                  {appliedForward
+                    ? 'applied field from V_BIAS: p → n · opposes E_bi'
+                    : 'applied field from V_BIAS: n → p · adds to E_bi'}
+                </text>
+              </g>
+            ) : null}
+
             <circle cx={center} cy="250" r={74 + strength * 36} fill={`url(#junction-glow-${gradientId})`} />
 
             {/* p and n regions */}
@@ -128,31 +162,46 @@ export function Fundamentals() {
             <path d={`M ${center - depletionPx / 2 - 8} 342 V 354`} className="dimension-line" />
             <path d={`M ${center + depletionPx / 2 + 8} 342 V 354`} className="dimension-line" />
 
-            {[-1, 0, 1].map((i) => (
+            {[-1, 1].map((i) => (
               <g key={`charge-${i}`}>
-                <text x={pRight + 2} y={216 + i * 42} className="fixed-charge fixed-charge--neg" textAnchor="start">−</text>
-                <text x={nLeft - 2} y={216 + i * 42} className="fixed-charge fixed-charge--pos" textAnchor="end">+</text>
+                <text x={pRight + 2} y={257 + i * 43} className="fixed-charge fixed-charge--neg" textAnchor="start">−</text>
+                <text x={nLeft - 2} y={257 + i * 43} className="fixed-charge fixed-charge--pos" textAnchor="end">+</text>
               </g>
             ))}
 
-            {/* built-in field, inside the depletion region, always n → p */}
+            {/* built-in field: fixed by the ionised dopants, always n → p */}
             <g opacity={fieldOpacity}>
               <path
-                d={`M ${center + fieldLen / 2} 232 H ${center - fieldLen / 2}`}
-                className="field-arrow"
+                d={`M ${center + biLen / 2} 238 H ${center - biLen / 2}`}
+                className="field-arrow field-arrow--bi"
                 markerEnd="url(#arrowhead-field)"
               />
-              <text x={center} y="221" className="s-caption s-caption--cool" textAnchor="middle">
-                E
+              <text x={center} y="228" className="s-caption s-caption--cool" textAnchor="middle">
+                E_bi
+              </text>
+            </g>
+
+            {/* net field: built-in + applied, still always n → p */}
+            <g opacity={fieldOpacity}>
+              <path
+                d={`M ${center + netLen / 2} 268 H ${center - netLen / 2}`}
+                className="field-arrow field-arrow--net"
+                markerEnd="url(#arrowhead-field)"
+              />
+              <text x={center} y="286" className="s-caption s-caption--cool" textAnchor="middle">
+                E_net
               </text>
             </g>
             <defs>
               <marker id="arrowhead-field" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
                 <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--cool)" />
               </marker>
+              <marker id="arrowhead-applied" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--hot)" />
+              </marker>
             </defs>
             <text x={center} y="382" className="s-caption s-caption--cool" textAnchor="middle">
-              built-in E-field: n → p
+              net field E_net = E_bi + E_app · never leaves n → p
             </text>
 
             {/* region labels */}
@@ -337,9 +386,11 @@ export function Fundamentals() {
             </p>
             <p className="analysis-note">
               The depletion region holds fixed negative acceptor ions on the p-side and positive
-              donor ions on the n-side, so the built-in field <strong>E points n → p</strong>. Its
-              relative strength is shown by the arrow length. Forward bias applies an opposing
-              p → n field and shrinks the net field; reverse bias reinforces the n → p field.
+              donor ions on the n-side, so the built-in field <strong>E_bi points n → p</strong>.
+              The source adds a second field <strong>E_app</strong> across the device: forward bias
+              makes it <strong>p → n</strong>, so the two oppose and the net field shrinks; reverse
+              bias makes it <strong>n → p</strong>, so they add and the net field grows.{' '}
+              <strong>E_net never reverses</strong> — only its magnitude changes.
             </p>
             <p className="analysis-note">
               Forward bias: the depletion region narrows, the barrier drops and diffusion current

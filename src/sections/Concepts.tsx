@@ -84,6 +84,10 @@ const nomenclature = [
   ['R_B / R_C / R_D', 'base, collector and drain resistors'],
   ['V_BE / V_CE', 'terminal voltages measured at the BJT (V_EB / V_EC for PNP)'],
   ['V_GS / V_DS', 'terminal voltages measured at the MOSFET'],
+  ['A_OL', 'open-loop gain of the op-amp'],
+  ['GBW / SR', 'gain-bandwidth product and slew rate'],
+  ['V_OS', 'input offset voltage of the op-amp'],
+  ['R1 / R2', 'input and feedback resistors around the op-amp'],
 ]
 
 export function Concepts() {
@@ -91,7 +95,7 @@ export function Concepts() {
     <div className="module concepts-view">
       <div className="module-head">
         <div className="module-heading">
-          <span className="module-tag">05 · Reference</span>
+          <span className="module-tag">06 · Reference</span>
           <h1 className="module-title">
             Two flows, <em>one circuit</em>
           </h1>

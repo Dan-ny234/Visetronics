@@ -49,9 +49,63 @@ export function DiagramCard({
 }) {
   return (
     <div className="schematic-card">
-      <div className="schematic-frame">{children}</div>
-      {caption ? <p className="schematic-caption">{caption}</p> : null}
+      <div className="schematic-stage">
+        <div className="schematic-frame">{children}</div>
+        <RunControl />
+      </div>
+      <div className="schematic-foot">
+        {caption ? <p className="schematic-caption">{caption}</p> : null}
+        <a
+          className="pinout-link"
+          href="#pinout"
+          onClick={() => window.scrollTo({ top: 0 })}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M5.2 2.4h5.6a1 1 0 0 1 1 1v9.2a1 1 0 0 1-1 1H5.2a1 1 0 0 1-1-1V3.4a1 1 0 0 1 1-1Z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+            />
+            <path d="M6.4 5.6h3.2M6.4 8h3.2M6.4 10.4h1.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+          Pinouts
+        </a>
+      </div>
     </div>
+  )
+}
+
+function RunControl() {
+  const { paused, togglePaused, speed, mode } = useFlow()
+  const modeLabel =
+    mode === 'both' ? 'both flows' : mode === 'electron' ? 'electron flow' : 'conventional current'
+
+  if (!paused) {
+    return (
+      <button type="button" className="run-pill" onClick={togglePaused}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor" />
+        </svg>
+        <span>Pause</span>
+      </button>
+    )
+  }
+
+  return (
+    <button type="button" className="run-overlay" onClick={togglePaused}>
+      <span className="run-overlay-icon" aria-hidden="true">
+        <svg viewBox="0 0 16 16">
+          <path d="M4.4 2.3v11.4L13.7 8 4.4 2.3Z" fill="currentColor" />
+        </svg>
+      </span>
+      <span className="run-overlay-copy">
+        <strong>Run simulation</strong>
+        <span>
+          {speed.toFixed(1)}× · {modeLabel}
+        </span>
+      </span>
+    </button>
   )
 }
 
@@ -195,6 +249,10 @@ const badgeLabels: Record<string, { label: string; tone: string }> = {
   balanced: { label: 'Balanced', tone: 'good' },
   steering: { label: 'Steering', tone: 'warn' },
   warning: { label: 'Check bias', tone: 'warn' },
+  ideal: { label: 'Ideal', tone: 'good' },
+  real: { label: 'Real part', tone: 'cool' },
+  clipped: { label: 'Output clipped', tone: 'warn' },
+  slew: { label: 'Slew limited', tone: 'warn' },
 }
 
 export function StateBadge({ state, label }: { state: string; label?: string }) {
@@ -273,7 +331,7 @@ const modeOptions: { value: FlowMode; label: string; short: string }[] = [
 ]
 
 export function FlowControlDeck() {
-  const { mode, setMode, speed, setSpeed, paused, togglePaused } = useFlow()
+  const { mode, setMode, speed, setSpeed } = useFlow()
   return (
     <div className="flow-deck">
       <div className="mode-switch" role="group" aria-label="Flow visualization mode">
@@ -304,28 +362,6 @@ export function FlowControlDeck() {
         />
         <span className="speed-value">{speed.toFixed(1)}×</span>
       </div>
-      <button
-        type="button"
-        className={`pause-btn ${paused ? 'is-paused' : ''}`}
-        onClick={togglePaused}
-        aria-pressed={paused}
-      >
-        {paused ? (
-          <>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M4 2.8v10.4L13 8 4 2.8Z" fill="currentColor" />
-            </svg>
-            Play
-          </>
-        ) : (
-          <>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor" />
-            </svg>
-            Pause
-          </>
-        )}
-      </button>
       <FlowKey />
     </div>
   )
@@ -344,14 +380,16 @@ export function CircuitSelect({
   options,
   value,
   onChange,
+  fallbackLabel,
 }: {
   options: CircuitOption[]
   value: string
   onChange: (value: string) => void
+  fallbackLabel?: string
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const current = options.find((option) => option.value === value) ?? options[0]
+  const current = options.find((option) => option.value === value)
 
   useEffect(() => {
     if (!open) return
@@ -380,7 +418,9 @@ export function CircuitSelect({
       >
         <span className="circuit-select-copy">
           <span className="circuit-select-eyebrow">Circuit</span>
-          <span className="circuit-select-value">{current.label}</span>
+          <span className="circuit-select-value">
+            {current?.label ?? fallbackLabel ?? options[0].label}
+          </span>
         </span>
         <svg viewBox="0 0 16 16" className="circuit-select-chevron" aria-hidden="true">
           <path d="M4 6.2 8 10l4-3.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

@@ -26,7 +26,8 @@ const FlowContext = createContext<FlowContextValue | null>(null)
 export function FlowProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<FlowMode>('conventional')
   const [speed, setSpeed] = useState(1)
-  const [paused, setPaused] = useState(false)
+  // The lab opens frozen: nothing moves until the visitor presses Run.
+  const [paused, setPaused] = useState(true)
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')

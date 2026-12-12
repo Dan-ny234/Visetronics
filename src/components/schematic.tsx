@@ -1,6 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useFlow } from '../flow'
 
+/**
+ * Base tempo for every carrier animation. 1× on the speed slider is deliberately
+ * unhurried: a first-time visitor needs to see a dot traverse a wire before the
+ * next one arrives.
+ */
+const FLOW_TEMPO = 1.35
+
 export function SchematicSVG({
   viewBox = '0 0 780 560',
   children,
@@ -325,6 +332,46 @@ export function Probe({
   )
 }
 
+export function OpAmpSymbol({
+  x,
+  y,
+  width = 150,
+  height = 200,
+  label = 'A',
+  invertLabel = '−',
+  nonInvertLabel = '+',
+  className = '',
+}: {
+  x: number
+  y: number
+  width?: number
+  height?: number
+  label?: string
+  invertLabel?: string
+  nonInvertLabel?: string
+  className?: string
+}) {
+  const top = y - height / 2
+  const bottom = y + height / 2
+  return (
+    <g className={`opamp ${className}`}>
+      <path
+        d={`M ${x} ${top} L ${x} ${bottom} L ${x + width} ${y} Z`}
+        className="opamp-shape"
+      />
+      <text x={x + 19} y={y - height / 4 + 5} className="s-pole" textAnchor="middle">
+        {invertLabel}
+      </text>
+      <text x={x + 19} y={y + height / 4 + 5} className="s-pole" textAnchor="middle">
+        {nonInvertLabel}
+      </text>
+      <text x={x + width * 0.52} y={y + 5} className="s-label" textAnchor="middle">
+        {label}
+      </text>
+    </g>
+  )
+}
+
 export function FlowDots({
   d,
   kind,
@@ -349,7 +396,7 @@ export function FlowDots({
   if (kind === 'e' && !showElectron) return null
   if (count <= 0) return null
 
-  const dur = duration / Math.max(speed, 0.1)
+  const dur = (duration * FLOW_TEMPO) / Math.max(speed, 0.1)
   return (
     <g className={`flow flow--${kind === 'c' ? 'conv' : 'elec'} ${className}`} opacity={opacity}>
       {Array.from({ length: count }).map((_, i) => (
