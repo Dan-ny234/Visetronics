@@ -1,0 +1,323 @@
+import {
+  useId,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
+import { useFlow, type FlowMode } from '../flow'
+
+export function Section({
+  id,
+  index,
+  kicker,
+  title,
+  description,
+  children,
+}: {
+  id: string
+  index: string
+  kicker: string
+  title: ReactNode
+  description: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <section id={id} className="lab-section">
+      <div className="section-heading">
+        <div className="section-index">{index}</div>
+        <div>
+          <p className="eyebrow">{kicker}</p>
+          <h2>{title}</h2>
+          <p className="section-copy">{description}</p>
+        </div>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+export function LabGrid({ children }: { children: ReactNode }) {
+  return <div className="lab-grid">{children}</div>
+}
+
+export function DiagramCard({
+  children,
+  toolbar,
+  caption,
+}: {
+  children: ReactNode
+  toolbar?: ReactNode
+  caption?: ReactNode
+}) {
+  return (
+    <div className="diagram-card">
+      {toolbar ? <div className="diagram-toolbar">{toolbar}</div> : null}
+      <div className="diagram-frame">{children}</div>
+      {caption ? <div className="diagram-caption">{caption}</div> : null}
+    </div>
+  )
+}
+
+export function Panel({ children }: { children: ReactNode }) {
+  return <div className="panel">{children}</div>
+}
+
+export function PanelBlock({
+  title,
+  action,
+  children,
+}: {
+  title: string
+  action?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div className="panel-block">
+      <div className="panel-block-head">
+        <h3>{title}</h3>
+        {action}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+export function Range({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  unit = '',
+  onChange,
+  display,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  step?: number
+  unit?: string
+  onChange: (value: number) => void
+  display?: (value: number) => string
+}) {
+  const id = useId()
+  const pct = ((value - min) / (max - min)) * 100
+  return (
+    <div className="range-row">
+      <div className="range-head">
+        <label htmlFor={id}>{label}</label>
+        <output htmlFor={id}>{display ? display(value) : `${value}${unit}`}</output>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        style={{ '--fill': `${pct}%` } as CSSProperties}
+      />
+    </div>
+  )
+}
+
+export function LogRange({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+  display,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  onChange: (value: number) => void
+  display: (value: number) => string
+}) {
+  const id = useId()
+  const pos = (Math.log(value / min) / Math.log(max / min)) * 1000
+  return (
+    <div className="range-row">
+      <div className="range-head">
+        <label htmlFor={id}>{label}</label>
+        <output htmlFor={id}>{display(value)}</output>
+      </div>
+      <input
+        id={id}
+        type="range"
+        min={0}
+        max={1000}
+        step={1}
+        value={Math.round(pos)}
+        onChange={(e) => {
+          const p = Number(e.target.value) / 1000
+          onChange(min * Math.pow(max / min, p))
+        }}
+        style={{ '--fill': `${(pos / 1000) * 100}%` } as CSSProperties}
+      />
+    </div>
+  )
+}
+
+export function Stat({
+  label,
+  value,
+  hint,
+  tone = 'default',
+}: {
+  label: string
+  value: string
+  hint?: string
+  tone?: 'default' | 'hot' | 'cool' | 'good' | 'warn'
+}) {
+  return (
+    <div className={`stat stat--${tone}`}>
+      <span className="stat-label">{label}</span>
+      <span className="stat-value">{value}</span>
+      {hint ? <span className="stat-hint">{hint}</span> : null}
+    </div>
+  )
+}
+
+const badgeLabels: Record<string, { label: string; tone: string }> = {
+  cutoff: { label: 'Cut-off', tone: 'dim' },
+  active: { label: 'Forward active', tone: 'good' },
+  saturation: { label: 'Saturation', tone: 'warn' },
+  triode: { label: 'Triode / ohmic', tone: 'warn' },
+  forward: { label: 'Forward biased', tone: 'good' },
+  reverse: { label: 'Reverse biased', tone: 'cool' },
+  equilibrium: { label: 'Equilibrium', tone: 'dim' },
+  balanced: { label: 'Balanced', tone: 'good' },
+  steering: { label: 'Steering', tone: 'warn' },
+  warning: { label: 'Check bias', tone: 'warn' },
+}
+
+export function StateBadge({ state, label }: { state: string; label?: string }) {
+  const info = badgeLabels[state] ?? { label: state, tone: 'dim' }
+  return (
+    <span className={`badge badge--${info.tone}`}>
+      <span className="badge-dot" />
+      {label ?? info.label}
+    </span>
+  )
+}
+
+export function Toggle<T extends string>({
+  options,
+  value,
+  onChange,
+  ariaLabel,
+}: {
+  options: { value: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
+  ariaLabel: string
+}) {
+  return (
+    <div className="toggle" role="group" aria-label={ariaLabel}>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          className={value === option.value ? 'is-active' : ''}
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function Formula({ children }: { children: ReactNode }) {
+  return <div className="formula">{children}</div>
+}
+
+export function FormulaLine({
+  children,
+  result = false,
+}: {
+  children: ReactNode
+  result?: boolean
+}) {
+  return <div className={`formula-line ${result ? 'formula-line--result' : ''}`}>{children}</div>
+}
+
+export function FlowKey() {
+  return (
+    <div className="flow-key">
+      <span className="key-item">
+        <span className="flow-swatch flow-swatch--conv" />
+        Conventional
+      </span>
+      <span className="key-item">
+        <span className="flow-swatch flow-swatch--elec" />
+        Electrons
+      </span>
+    </div>
+  )
+}
+
+const modeOptions: { value: FlowMode; label: string; short: string }[] = [
+  { value: 'both', label: 'Both flows', short: 'Both' },
+  { value: 'conventional', label: 'Conventional current', short: 'Current' },
+  { value: 'electron', label: 'Electron flow', short: 'Electrons' },
+]
+
+export function FlowControlDeck({ compact = false }: { compact?: boolean }) {
+  const { mode, setMode, speed, setSpeed, paused, togglePaused } = useFlow()
+  return (
+    <div className={`flow-deck ${compact ? 'flow-deck--compact' : ''}`}>
+      <div className="mode-switch" role="group" aria-label="Flow visualization mode">
+        {modeOptions.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            className={`mode-btn ${mode === option.value ? 'is-active' : ''}`}
+            aria-pressed={mode === option.value}
+            onClick={() => setMode(option.value)}
+            title={option.label}
+          >
+            {compact ? option.short : option.label}
+          </button>
+        ))}
+      </div>
+      <div className="speed-control">
+        <span className="speed-label">Speed</span>
+        <input
+          type="range"
+          min={0.25}
+          max={2.5}
+          step={0.05}
+          value={speed}
+          aria-label="Animation speed"
+          onChange={(e) => setSpeed(Number(e.target.value))}
+          style={{ '--fill': `${((speed - 0.25) / 2.25) * 100}%` } as CSSProperties}
+        />
+        <span className="speed-value">{speed.toFixed(1)}×</span>
+      </div>
+      <button type="button" className="pause-btn" onClick={togglePaused} aria-pressed={paused}>
+        {paused ? (
+          <>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4 2.8v10.4L13 8 4 2.8Z" fill="currentColor" />
+            </svg>
+            Play
+          </>
+        ) : (
+          <>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor" />
+            </svg>
+            Pause
+          </>
+        )}
+      </button>
+      <FlowKey />
+    </div>
+  )
+}
