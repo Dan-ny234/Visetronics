@@ -64,26 +64,38 @@ function zigzagPoints(
   y: number,
   length: number,
   vertical: boolean,
-  width = 18,
+  width = 16,
 ): string {
   const half = length / 2
-  const lead = 8
+  const lead = 6
   const body = length - lead * 2
-  const step = body / 6
+  const teeth = 6
+  const step = body / teeth
+  const amp = width / 2
   const pts: [number, number][] = []
-  if (vertical) {
-    pts.push([x, y - half], [x, y - half + lead])
-    for (let i = 0; i < 6; i += 1) {
-      pts.push([x + (i % 2 === 0 ? width / 2 : -width / 2), y - half + lead + step * (i + 0.5)])
-    }
-    pts.push([x, y + half])
-  } else {
-    pts.push([x - half, y], [x - half + lead, y])
-    for (let i = 0; i < 6; i += 1) {
-      pts.push([x - half + lead + step * (i + 0.5), y + (i % 2 === 0 ? width / 2 : -width / 2)])
-    }
-    pts.push([x + half, y])
+
+  // `along` runs from the first terminal to the second; `across` is the
+  // sawtooth offset. Keeping the two axes separate guarantees the symbol is
+  // mirrored correctly for vertical resistors.
+  const push = (along: number, across: number) => {
+    const px = vertical ? x + across : x + along
+    const py = vertical ? y + along : y + across
+    // Snap to a fine grid so sibling resistors render identically no matter
+    // how the viewBox is scaled, and so no two diagonals land a hair apart.
+    pts.push([Math.round(px * 100) / 100, Math.round(py * 100) / 100])
   }
+
+  push(-half, 0)
+  push(-half + lead, 0)
+  for (let i = 0; i < teeth; i += 1) {
+    push(-half + lead + step * (i + 0.5), i % 2 === 0 ? amp : -amp)
+  }
+  // Return to the axis before the second terminal. Without this point the last
+  // tooth is twice as long as the first, which reads as a jagged, lopsided
+  // resistor at every size.
+  push(-half + lead + body, 0)
+  push(half, 0)
+
   return pts.map(([px, py]) => `${px},${py}`).join(' ')
 }
 
@@ -110,7 +122,12 @@ export function Resistor({
   const dx = labelSide === 'right' ? 24 : -24
   return (
     <g className={`resistor ${className}`}>
-      <polyline points={zigzagPoints(x, y, length, vertical)} className="wire resistor-body" />
+      <polyline
+        points={zigzagPoints(x, y, length, vertical)}
+        className="wire resistor-body"
+        fill="none"
+        shapeRendering="geometricPrecision"
+      />
       <text
         x={vertical ? x + dx : x}
         y={vertical ? y - 3 : y - length / 2 - 20}
