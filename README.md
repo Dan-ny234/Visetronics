@@ -14,11 +14,11 @@ The interface uses the warm "Softly" editorial theme: off-white paper, sage and 
 | **02 · BJT** | NPN and PNP fixed-bias circuits, forward-active / saturation / cut-off detection |
 | **03 · MOSFET** | Enhancement NMOS and PMOS with `R_D`, cut-off / triode / saturation regions |
 | **04 · Differential amplifier** | BJT long-tailed pair with independent `V1` / `V2` inputs, exponential current steering, differential gain |
-| **05 · Op-amp** | Inverting stage with an Ideal / Real switch: finite `A_OL`, GBW, slew rate, `V_OS`, output headroom |
+| **05 · Op-amp** | *Coming soon.* Code is retained, but the entry is greyed out and disabled in the selector until it is ready |
 | **06 · Concepts** | Reference cards for conventional current, electron flow, holes and source behaviour |
 | **Pinouts** | Package reference page (TO-92, TO-220, SOT-23, DIP-8 single and dual op-amps) |
 
-Only one circuit is rendered at a time. The circuit selector, the URL hash (`#junction`, `#bjt`, `#fet`, `#diffamp`, `#opamp`, `#concepts`, `#pinout`) and browser back/forward stay in sync. The pinout page is reached from the **Pinouts** button under every schematic.
+Only one circuit is rendered at a time. The circuit selector, the URL hash (`#junction`, `#bjt`, `#fet`, `#diffamp`, `#concepts`, `#pinout`) and browser back/forward stay in sync. The op-amp route is intentionally disabled for now: it stays in the codebase but the selector entry is greyed out and `#opamp` falls back to the junction view. The pinout page is reached from the **Pinouts** button under every schematic.
 
 Global controls in the top bar switch between **Both flows / Current / Electrons** and change the animation speed. The lab opens **paused**, so nothing moves until you press **Run simulation** on the schematic itself; that button then becomes **Pause**. The page opens in **Current** (conventional current) mode, and the choice persists across all circuits for the session.
 
@@ -81,7 +81,7 @@ All devices use idealised textbook models so the diagrams stay readable:
 - BJT: `V_BE = 0.70 V`, `V_CE(sat) = 0.20 V`, `I_C = β I_B`.
 - MOSFET: square-law `I_D = ½ k (V_GS − V_t)²` in saturation, with a simple triode model below `V_OV`.
 - Differential pair: ideal tail current source (infinite output resistance), independent base voltages `V1` and `V2`, exponential steering `I_E1 = I_TAIL / (1 + e^(−V_ID/V_T))` with `V_ID = V1 − V2` and `I_C = α I_E` (α = 0.99). Base currents are neglected in the animation but reported in the analysis. Collector voltages are clamped to the supply rails when the pair runs out of headroom.
-- Op-amp: inverting stage with `A_v = −R2 / (R1 + (R1 + R2)/A_OL)`. The ideal model takes `A_OL`, GBW and slew rate to infinity with zero offset and zero headroom; the real model adds a single dominant pole at `GBW / A_OL`, input offset amplified by the noise gain `1 + R2/R1`, and symmetric output clipping at `±(V_S − headroom)`.
+- Op-amp (code retained, view currently hidden): inverting stage with `A_v = −R2 / (R1 + (R1 + R2)/A_OL)`. The ideal model takes `A_OL`, GBW and slew rate to infinity with zero offset and zero headroom; the real model adds a single dominant pole at `GBW / A_OL`, input offset amplified by the noise gain `1 + R2/R1`, and symmetric output clipping at `±(V_S − headroom)`.
 
 Body effect, channel-length modulation, Early effect and temperature drift are intentionally omitted.
 

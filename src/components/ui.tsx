@@ -374,6 +374,7 @@ export interface CircuitOption {
   label: string
   index: string
   hint: string
+  disabled?: boolean
 }
 
 export function CircuitSelect({
@@ -434,8 +435,17 @@ export function CircuitSelect({
                 type="button"
                 role="option"
                 aria-selected={option.value === value}
-                className={option.value === value ? 'is-active' : ''}
+                aria-disabled={option.disabled || undefined}
+                disabled={option.disabled}
+                title={option.disabled ? 'Not ready yet' : undefined}
+                className={[
+                  option.value === value ? 'is-active' : '',
+                  option.disabled ? 'is-disabled' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 onClick={() => {
+                  if (option.disabled) return
                   onChange(option.value)
                   setOpen(false)
                 }}

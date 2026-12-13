@@ -100,7 +100,7 @@ export function DiffAmpLab() {
             <Wire d="M 730 539 V 550" />
             <Wire d="M 465 550 H 730" muted />
             <Wire d="M 465 539 V 550" />
-            <Wire d="M 730 460 H 790" muted />
+            <Wire d="M 730 460 H 776" muted />
 
             {/* input and emitter routing */}
             <Wire d="M 150 280 H 330" />
@@ -132,7 +132,7 @@ export function DiffAmpLab() {
               plus={result.v2 >= 0 ? 'top' : 'bottom'}
               labelSide="right"
             />
-            <Ground x={790} y={460} />
+            <Ground x={776} y={474} />
 
             <Resistor x={370} y={160} label="R_C1" value={fmtR(rc)} labelSide="left" />
             <Resistor x={600} y={160} label="R_C2" value={fmtR(rc)} labelSide="right" />

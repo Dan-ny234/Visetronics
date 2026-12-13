@@ -38,7 +38,9 @@ const circuits: CircuitOption[] = [
     value: 'opamp',
     label: 'Op-amp',
     index: '05',
-    hint: 'Ideal vs real closed loop',
+    hint: 'Ideal vs real · coming soon',
+    // Kept in the bundle, but disabled in the selector until the lab is ready.
+    disabled: true,
   },
   {
     value: 'concepts',
@@ -48,7 +50,10 @@ const circuits: CircuitOption[] = [
   },
 ]
 
-const routeIds = new Set([...circuits.map((circuit) => circuit.value), 'pinout'])
+const routeIds = new Set([
+  ...circuits.filter((circuit) => !circuit.disabled).map((circuit) => circuit.value),
+  'pinout',
+])
 
 function readRoute(): string {
   const hash = window.location.hash.replace(/^#\/?/, '')

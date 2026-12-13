@@ -316,6 +316,16 @@ ul {
   background: var(--surface-2);
 }
 
+.circuit-select-menu button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+  filter: grayscale(0.35);
+}
+
+.circuit-select-menu button:disabled:hover {
+  background: transparent;
+}
+
 .circuit-select-menu button.is-active {
   background: var(--sage);
 }
