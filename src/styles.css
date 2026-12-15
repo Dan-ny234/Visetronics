@@ -167,29 +167,10 @@ ul {
   height: 38px;
 }
 
-.brand-mark svg {
+.brand-mark img {
+  display: block;
   width: 38px;
   height: 38px;
-}
-
-.brand-mark rect {
-  fill: var(--text);
-  stroke: none;
-}
-
-.brand-arrow {
-  fill: none;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.brand-arrow--hot {
-  stroke: var(--coral);
-}
-
-.brand-arrow--cool {
-  stroke: #a9b6ff;
 }
 
 .brand-text {

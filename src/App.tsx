@@ -124,13 +124,7 @@ function Shell() {
             }}
           >
             <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 34 34">
-                <rect x="1" y="1" width="32" height="32" rx="10" />
-                <path className="brand-arrow brand-arrow--hot" d="M8 13h13l-3.5-3.5" />
-                <path className="brand-arrow brand-arrow--hot" d="M21 13l-3.5 3.5" />
-                <path className="brand-arrow brand-arrow--cool" d="M26 21H13l3.5 3.5" />
-                <path className="brand-arrow brand-arrow--cool" d="M13 21l3.5-3.5" />
-              </svg>
+              <img src="/logo.svg" alt="" width={38} height={38} />
             </span>
             <span className="brand-text">
               <strong>CARRIER LAB</strong>
